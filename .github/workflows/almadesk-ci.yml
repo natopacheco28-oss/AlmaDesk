@@ -1,0 +1,73 @@
+name: AlmaDesk CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Compile Electron
+        run: npm run build:electron
+      - name: Compile renderer
+        run: npx vite build
+      - name: Upload build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: almadesk-build
+          path: |
+            dist/
+            dist-electron/
+          if-no-files-found: error
+
+  package-windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify Electron runtime
+        run: npx electron --version
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Compile Electron
+        run: npm run build:electron
+      - name: Compile renderer
+        run: npx vite build
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: almadesk-windows-installer
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14

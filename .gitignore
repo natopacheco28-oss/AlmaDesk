@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-electron/
+release/
+assets/generated/
+coverage/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
