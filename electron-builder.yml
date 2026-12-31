@@ -1,0 +1,30 @@
+appId: mx.almadesk.desktop
+productName: AlmaDesk
+copyright: AlmaDesk
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - assets/almadesk-logo.svg
+asarUnpack:
+  - '**/*.node'
+asar: true
+artifactName: ${productName}-${version}-${arch}.${ext}
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+linux:
+  target:
+    - AppImage
+  category: Medical
+mac:
+  target:
+    - dmg
+extraMetadata:
+  main: dist-electron/electron/main.js
