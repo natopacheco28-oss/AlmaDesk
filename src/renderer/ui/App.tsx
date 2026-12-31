@@ -108,6 +108,17 @@ export default function App() {
     if (code) setRecoveryCode({ code, title: 'Guarda tu código de recuperación' });
   }
 
+  async function copyRecoveryCode() {
+    if (!recoveryCode) return;
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard no disponible');
+      await navigator.clipboard.writeText(recoveryCode.code);
+      notify('Código copiado.', 'success');
+    } catch {
+      notify('Selecciona y copia el código manualmente.', 'error');
+    }
+  }
+
   async function logout() {
     try {
       await window.alma.logout();
@@ -168,7 +179,7 @@ export default function App() {
 
       {toast && <div className={`toast ${toast.kind}`} role="status">{toast.message}<button type="button" onClick={() => setToast(null)} aria-label="Cerrar notificación">×</button></div>}
 
-      {recoveryCode && <Modal title={recoveryCode.title} onClose={() => setRecoveryCode(null)}><div className="recovery-code-content"><div className="recovery-code-box"><code>{recoveryCode.code}</code></div><p>Guárdalo ahora en un lugar seguro. Se mostrará una sola vez y servirá para recuperar el acceso si lo necesitas.</p><p className="muted">Después de usarlo para recuperar la contraseña, el código se invalida. No es una contraseña predeterminada.</p><div className="modal-actions"><button className="secondary" type="button" onClick={() => void navigator.clipboard?.writeText(recoveryCode.code).then(() => notify('Código copiado.', 'success')).catch(() => notify('Selecciona y copia el código manualmente.', 'error'))}>Copiar código</button><button className="primary" type="button" onClick={() => setRecoveryCode(null)}>Ya lo guardé</button></div></div></Modal>}
+      {recoveryCode && <Modal title={recoveryCode.title} onClose={() => setRecoveryCode(null)}><div className="recovery-code-content"><div className="recovery-code-box"><code>{recoveryCode.code}</code></div><p>Guárdalo ahora en un lugar seguro. Se mostrará una sola vez y servirá para recuperar el acceso si lo necesitas.</p><p className="muted">Después de usarlo para recuperar la contraseña, el código se invalida. No es una contraseña predeterminada.</p><div className="modal-actions"><button className="secondary" type="button" onClick={() => void copyRecoveryCode()}>Copiar código</button><button className="primary" type="button" onClick={() => setRecoveryCode(null)}>Ya lo guardé</button></div></div></Modal>}
     </div>
   );
 }

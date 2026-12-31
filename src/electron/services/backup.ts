@@ -288,7 +288,7 @@ export async function importBackup(passphraseValue: string): Promise<BackupResul
 
   const confirmation = await dialog.showMessageBox({
     type: 'warning',
-    buttons: ['Cancelar', ' Restaurar y reemplazar'],
+    buttons: ['Cancelar', 'Restaurar y reemplazar'],
     defaultId: 0,
     title: 'Restaurar respaldo',
     message: 'Esta acción reemplazará los datos actuales.',
