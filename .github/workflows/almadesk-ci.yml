@@ -44,6 +44,8 @@ jobs:
   package-windows:
     needs: verify
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -71,3 +73,12 @@ jobs:
           path: release/*.exe
           if-no-files-found: error
           retention-days: 14
+      - name: Publish installer to test release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $installer = Get-ChildItem -Path release -Filter '*.exe' | Select-Object -First 1
+          if ($null -eq $installer) { throw 'No Windows installer was generated.' }
+          gh release upload v1.0.0 $installer.FullName --clobber
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
