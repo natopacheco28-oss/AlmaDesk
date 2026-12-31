@@ -38,7 +38,8 @@ export function AuthScreen({
     event.preventDefault();
     setError('');
 
-    if (mode === 'setup' && password !== confirmation) {
+    const secret = mode === 'recovery' ? newPassword : password;
+    if (mode !== 'login' && secret !== confirmation) {
       setError('Las contraseñas no coinciden.');
       return;
     }
@@ -143,7 +144,7 @@ export function AuthScreen({
             </div>
           </label>
 
-          {mode === 'setup' && (
+          {mode !== 'login' && (
             <label>
               Confirmar contraseña
               <input
